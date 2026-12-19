@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import * as api from '../../lib/api';
@@ -39,5 +40,27 @@ describe('AboutPage', () => {
     );
     expect(screen.getByText(/Why I Built This Website & AI Agents/i)).toBeInTheDocument();
     expect(screen.getByText(/Model Context Protocol \(MCP\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Project Architecture & Request Flow Diagram/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('allows developers to inspect architecture nodes and switch flow tabs', async () => {
+    vi.mocked(api.fetchMe).mockResolvedValue(null);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <AboutPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /Google Gemini AI API/i }));
+    expect(screen.getByText('server/src/services/geminiService.ts')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Upload & Indexing/i }));
+    expect(screen.getByText(/Rate Limit \+ 15 MB Quota Check/i)).toBeInTheDocument();
   });
 });

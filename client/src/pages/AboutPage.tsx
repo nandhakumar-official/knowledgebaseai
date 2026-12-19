@@ -13,6 +13,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArchitectureFlowDiagram } from '../components/ArchitectureFlowDiagram';
 import { useAuth } from '../lib/auth';
 
 const CREATOR_PROFILE = {
@@ -240,6 +241,8 @@ export function AboutPage() {
           ))}
         </div>
       </section>
+
+      <ArchitectureFlowDiagram />
     </div>
   );
 }
