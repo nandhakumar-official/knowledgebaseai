@@ -52,11 +52,22 @@ async function callGeminiParts(
   }
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (err) {
+      console.error('[gemini] Network or timeout error:', err);
+      throw new AppError(
+        'The AI service took too long or could not be reached. Please try again shortly.',
+        504,
+        'LLM_TIMEOUT',
+      );
+    }
 
     if (response.status === 503 && attempt === 0) {
       await new Promise((r) => setTimeout(r, 1500));

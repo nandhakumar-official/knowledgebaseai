@@ -9,6 +9,7 @@ import { env } from './config/env';
 import { getMongoStatus } from './db/mongo';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { globalApiLimiter } from './middleware/rateLimiter';
+import { sanitizeRequestMiddleware } from './middleware/sanitize';
 import authRoutes from './routes/authRoutes';
 import askRoutes from './routes/askRoutes';
 import dashboardRoutes from './routes/dashboardRoutes';
@@ -41,6 +42,7 @@ export function createApp(): Express {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
+  app.use(sanitizeRequestMiddleware);
 
   if (env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));

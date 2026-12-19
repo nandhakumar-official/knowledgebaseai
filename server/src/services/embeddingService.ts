@@ -44,11 +44,22 @@ export async function embedTexts(
       outputDimensionality: VECTOR_DIMENSIONS,
     }));
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requests }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (err) {
+      console.error('[embeddings] Network or timeout error:', err);
+      throw new AppError(
+        'The embedding service took too long or could not be reached. Please try again shortly.',
+        504,
+        'EMBEDDING_TIMEOUT',
+      );
+    }
 
     if (!response.ok) {
       const errorText = await response.text();

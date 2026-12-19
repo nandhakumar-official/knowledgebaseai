@@ -6,12 +6,14 @@ import { z } from 'zod';
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config();
 
+const DEV_FALLBACK_JWT_SECRET = 'dev-insecure-secret-change-in-production';
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   MONGODB_URI: z.string().optional().default(''),
-  JWT_SECRET: z.string().default('dev-insecure-secret-change-in-production'),
+  JWT_SECRET: z.string().default(DEV_FALLBACK_JWT_SECRET),
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   GOOGLE_CALLBACK_URL: z
@@ -36,6 +38,16 @@ export function loadEnv(): Env {
       .join('; ');
     throw new Error(`Invalid environment configuration: ${details}`);
   }
+
+  if (
+    parsed.data.NODE_ENV === 'production' &&
+    (parsed.data.JWT_SECRET === DEV_FALLBACK_JWT_SECRET || parsed.data.JWT_SECRET.trim().length < 32)
+  ) {
+    throw new Error(
+      'Invalid environment configuration: JWT_SECRET must be at least 32 characters and not use the dev default in production',
+    );
+  }
+
   return parsed.data;
 }
 
