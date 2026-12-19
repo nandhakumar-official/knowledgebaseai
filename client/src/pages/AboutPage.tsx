@@ -90,7 +90,7 @@ export function AboutPage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 text-white shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 text-white shadow-sm dark:border-slate-800 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-2xl space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200">
@@ -174,11 +174,11 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h2 className="text-lg font-semibold text-slate-900">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           Why I Built This Website & AI Agents
         </h2>
-        <div className="mt-3 grid gap-4 text-sm leading-relaxed text-slate-600 md:grid-cols-2">
+        <div className="mt-3 grid gap-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:grid-cols-2">
           <p>
             Personal knowledge gets scattered fast across quick notes, PDFs, Word specs,
             spreadsheets, slides, and screenshots. Keyword search alone misses context, while
@@ -186,21 +186,23 @@ export function AboutPage() {
             in what you actually wrote.
           </p>
           <p>
-            I built <strong className="text-slate-900">KnowledgeBase AI</strong> to solve that end
-            to end inside one clean TypeScript MERN monolith: every uploaded file and note is
-            chunked with page provenance, embedded into MongoDB Atlas Vector Search, queried by a
-            citation-backed RAG agent, translatable across Tamil, English, and Tanglish, and
+            I built <strong className="text-slate-900 dark:text-white">KnowledgeBase AI</strong> to
+            solve that end to end inside one clean TypeScript MERN monolith: every uploaded file and
+            note is chunked with page provenance, embedded into MongoDB Atlas Vector Search, queried
+            by a citation-backed RAG agent, translatable across Tamil, English, and Tanglish, and
             accessible to external AI tools via MCP.
           </p>
         </div>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tech Stack</p>
+        <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Tech Stack
+          </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {TECH_STACK.map((tech) => (
               <span
                 key={tech}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 {tech}
               </span>
@@ -211,8 +213,10 @@ export function AboutPage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">AI Agents & System Architecture</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            AI Agents & System Architecture
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             How authentication, ingestion, retrieval, translation, and MCP fit together.
           </p>
         </div>
@@ -221,13 +225,17 @@ export function AboutPage() {
           {ARCHITECTURE_PILLARS.map(({ icon: Icon, title, color, description }) => (
             <div
               key={title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
             >
               <div className={`inline-flex rounded-lg p-2 ${color}`}>
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 text-base font-semibold text-slate-900">{title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{description}</p>
+              <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
+                {title}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {description}
+              </p>
             </div>
           ))}
         </div>

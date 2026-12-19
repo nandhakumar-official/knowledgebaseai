@@ -9,7 +9,7 @@ import { chunkDocumentPages } from './chunkService';
 import { extractDocumentPages } from './documentExtractorService';
 import { deleteSourceChunks, indexSourceChunks } from './vectorSearchService';
 
-export const MAX_USER_DOCUMENT_STORAGE_BYTES = 20 * 1024 * 1024;
+export const MAX_USER_DOCUMENT_STORAGE_BYTES = 15 * 1024 * 1024;
 
 export interface PublicDocumentSummary {
   id: string;
@@ -112,7 +112,7 @@ export async function uploadDocumentFile(
   if (usedBytes + incomingBytes > limitBytes) {
     const usedMb = (usedBytes / (1024 * 1024)).toFixed(1);
     throw new AppError(
-      `Storage limit reached (${usedMb} MB of 20 MB used). Please remove an existing document to upload a new one.`,
+      `Storage limit reached (${usedMb} MB of 15 MB used). Please remove an existing document to upload a new one.`,
       413,
       'STORAGE_LIMIT_EXCEEDED',
     );

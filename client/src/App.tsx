@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute, useAuth, useLogout } from './lib/auth';
+import { ThemeProvider, ThemeToggle } from './lib/theme';
 import { ToastProvider } from './lib/toast';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
@@ -37,19 +38,19 @@ function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800/90 dark:bg-slate-900/85">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-900 to-indigo-900 text-sm font-bold text-white shadow-xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-bold text-white shadow-sm">
             KB
           </div>
-          <span className="text-base font-semibold tracking-tight text-slate-900">
+          <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
             KnowledgeBase AI
           </span>
         </Link>
 
         {isAuthenticated && user ? (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <nav className="flex flex-wrap items-center gap-1">
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
@@ -57,10 +58,10 @@ function AppHeader() {
                   to={to}
                   end={to === '/'}
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'bg-slate-900 text-white shadow-xs dark:bg-indigo-600 dark:text-white'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`
                   }
                 >
@@ -70,24 +71,25 @@ function AppHeader() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 dark:border-slate-800">
+              <ThemeToggle />
               <Link
                 to="/account"
                 title="Account settings & delete account"
-                className="inline-flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-slate-100"
+                className="inline-flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="h-7 w-7 rounded-full border border-slate-200 object-cover"
+                    className="h-7 w-7 rounded-full border border-slate-200 object-cover dark:border-slate-700"
                   />
                 ) : (
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                     {user.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
-                <span className="hidden text-sm font-medium text-slate-700 sm:inline">
+                <span className="hidden text-sm font-medium text-slate-700 dark:text-slate-200 sm:inline">
                   {user.name}
                 </span>
               </Link>
@@ -95,7 +97,7 @@ function AppHeader() {
                 type="button"
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
@@ -105,13 +107,14 @@ function AppHeader() {
           </div>
         ) : (
           <nav className="flex items-center gap-2">
+            <ThemeToggle />
             <NavLink
               to="/login"
               className={({ isActive }) =>
                 `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-slate-900 text-white dark:bg-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 }`
               }
             >
@@ -126,9 +129,10 @@ function AppHeader() {
 
 export function App() {
   return (
-    <ToastProvider>
-      <BrowserRouter>
-        <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <ThemeProvider>
+      <ToastProvider>
+        <BrowserRouter>
+          <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         <AppHeader />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
@@ -193,22 +197,27 @@ export function App() {
           </Routes>
         </main>
 
-        <footer className="border-t border-slate-200/80 bg-white/80">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:px-6">
+        <footer className="border-t border-slate-200/80 bg-white/80 transition-colors dark:border-slate-800/80 dark:bg-slate-900/70">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 dark:text-slate-400 sm:px-6">
             <span>
               Built by{' '}
-              <strong className="font-medium text-slate-700">NandhaKumar Chinnasami</strong> · MERN
-              + TypeScript + RAG + MCP
+              <strong className="font-medium text-slate-700 dark:text-slate-200">
+                NandhaKumar Chinnasami
+              </strong>{' '}
+              · MERN + TypeScript + RAG + MCP
             </span>
             <div className="flex flex-wrap items-center gap-4">
-              <Link to="/about" className="font-medium text-slate-700 hover:text-slate-900">
+              <Link
+                to="/about"
+                className="font-medium text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
+              >
                 About
               </Link>
               <a
                 href="https://nandhakumar-dev.vercel.app/"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-slate-900"
+                className="hover:text-slate-900 dark:hover:text-white"
               >
                 Portfolio
               </a>
@@ -216,7 +225,7 @@ export function App() {
                 href="https://github.com/nandhakumar-official"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-slate-900"
+                className="hover:text-slate-900 dark:hover:text-white"
               >
                 GitHub
               </a>
@@ -224,7 +233,7 @@ export function App() {
                 href="https://www.linkedin.com/in/nandhakumar-chinnasami/"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-slate-900"
+                className="hover:text-slate-900 dark:hover:text-white"
               >
                 LinkedIn
               </a>
@@ -234,6 +243,7 @@ export function App() {
         </div>
       </BrowserRouter>
     </ToastProvider>
+    </ThemeProvider>
   );
 }
 

@@ -116,22 +116,22 @@ const STYLE_MAP: Record<
   { border: string; bg: string; iconClass: string; titleClass: string }
 > = {
   success: {
-    border: 'border-emerald-200',
-    bg: 'bg-white',
-    iconClass: 'text-emerald-600',
-    titleClass: 'text-emerald-900',
+    border: 'border-emerald-200 dark:border-emerald-800/80',
+    bg: 'bg-white dark:bg-slate-900',
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
+    titleClass: 'text-emerald-900 dark:text-emerald-200',
   },
   error: {
-    border: 'border-rose-200',
-    bg: 'bg-rose-50',
-    iconClass: 'text-rose-600',
-    titleClass: 'text-rose-900',
+    border: 'border-rose-200 dark:border-rose-800/80',
+    bg: 'bg-rose-50 dark:bg-rose-950/90',
+    iconClass: 'text-rose-600 dark:text-rose-400',
+    titleClass: 'text-rose-900 dark:text-rose-200',
   },
   info: {
-    border: 'border-indigo-200',
-    bg: 'bg-white',
-    iconClass: 'text-indigo-600',
-    titleClass: 'text-indigo-950',
+    border: 'border-indigo-200 dark:border-indigo-800/80',
+    bg: 'bg-white dark:bg-slate-900',
+    iconClass: 'text-indigo-600 dark:text-indigo-400',
+    titleClass: 'text-indigo-950 dark:text-indigo-200',
   },
 };
 
@@ -185,10 +185,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${style.iconClass}`} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-semibold ${style.titleClass}`}>{toast.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-700">{toast.message}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                    {toast.message}
+                  </p>
 
                   {toast.bullets && toast.bullets.length > 0 && (
-                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-700">
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-700 dark:text-slate-300">
                       {toast.bullets.map((line, i) => (
                         <li key={i}>{line}</li>
                       ))}
@@ -200,7 +202,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => dismissToast(toast.id)}
                   aria-label="Close notification"
-                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -108,27 +108,27 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md pt-4">
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2 text-xs font-medium text-indigo-700">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-medium text-indigo-700 dark:text-indigo-400">
           <ShieldCheck className="h-4 w-4" />
           <span>OAuth 2.0 & JWT Protected Workspace</span>
         </div>
 
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
           {mode === 'login' ? 'Sign in to KnowledgeBase AI' : 'Create your account'}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           Store notes and multi-format documents, translate, and ask grounded AI questions.
         </p>
 
-        <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
+        <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium dark:bg-slate-800">
           <button
             type="button"
             onClick={() => switchMode('login')}
             className={`rounded-lg py-1.5 transition-all ${
               mode === 'login'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             Sign In
@@ -138,8 +138,8 @@ export function LoginPage() {
             onClick={() => switchMode('register')}
             className={`rounded-lg py-1.5 transition-all ${
               mode === 'register'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             Sign Up
@@ -150,7 +150,7 @@ export function LoginPage() {
           {googleEnabled ? (
             <a
               href="/api/auth/google"
-              className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50"
+              className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -176,7 +176,7 @@ export function LoginPage() {
             <button
               type="button"
               disabled
-              className="flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-400"
+              className="flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-500"
             >
               Google OAuth unavailable (not configured)
             </button>
@@ -184,15 +184,20 @@ export function LoginPage() {
         </div>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">or</span>
-          <div className="h-px flex-1 bg-slate-200" />
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            or
+          </span>
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Full name
               </label>
               <input
@@ -203,13 +208,16 @@ export function LoginPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Rivera"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-500"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
               Email address
             </label>
             <input
@@ -221,12 +229,15 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
               Password
             </label>
             <div className="relative mt-1">
@@ -245,13 +256,13 @@ export function LoginPage() {
                 placeholder={
                   mode === 'register' ? 'Strong password (8+ chars)' : 'Enter your password'
                 }
-                className="block w-full rounded-lg border border-slate-300 py-2 pr-10 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="block w-full rounded-lg border border-slate-300 bg-white py-2 pr-10 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute top-2 right-2.5 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                className="absolute top-2 right-2.5 rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -260,19 +271,21 @@ export function LoginPage() {
             {mode === 'register' && (
               <ul
                 aria-label="Password requirements"
-                className="mt-2.5 space-y-1 rounded-lg border border-slate-200 bg-slate-50/80 p-3 text-xs"
+                className="mt-2.5 space-y-1 rounded-lg border border-slate-200 bg-slate-50/80 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/60"
               >
                 {ruleStatuses.map((rule) => (
                   <li
                     key={rule.id}
                     className={`flex items-center gap-1.5 ${
-                      rule.passed ? 'text-emerald-700' : 'text-slate-500'
+                      rule.passed
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     {rule.passed ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <X className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <X className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                     )}
                     <span>{rule.label}</span>
                   </li>
@@ -284,7 +297,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={activeMutation.isPending}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-indigo-600 dark:hover:bg-indigo-500"
           >
             {activeMutation.isPending
               ? 'Please wait...'
@@ -294,9 +307,12 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
           Want to learn why this app & AI agents were built?{' '}
-          <Link to="/about" className="font-medium text-slate-900 underline underline-offset-4">
+          <Link
+            to="/about"
+            className="font-medium text-slate-900 underline underline-offset-4 dark:text-indigo-300"
+          >
             About & Architecture
           </Link>
         </div>
