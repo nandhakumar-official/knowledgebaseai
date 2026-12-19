@@ -4,9 +4,20 @@ import {
   Languages,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquareQuote,
+  X,
 } from 'lucide-react';
-import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute, useAuth, useLogout } from './lib/auth';
 import { ThemeProvider, ThemeToggle } from './lib/theme';
 import { ToastProvider } from './lib/toast';
@@ -31,15 +42,22 @@ function AppHeader() {
   const { user, isAuthenticated } = useAuth();
   const logoutMutation = useLogout();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   async function handleLogout() {
+    setMenuOpen(false);
     await logoutMutation.mutateAsync();
     navigate('/login', { replace: true });
   }
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-colors dark:border-slate-800/90 dark:bg-slate-900/85">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-bold text-white shadow-sm">
             KB
@@ -49,9 +67,10 @@ function AppHeader() {
           </span>
         </Link>
 
+        {/* Desktop navigation */}
         {isAuthenticated && user ? (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <nav className="flex flex-wrap items-center gap-1">
+          <div className="hidden items-center gap-2.5 md:flex">
+            <nav className="flex items-center gap-1">
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
@@ -89,7 +108,7 @@ function AppHeader() {
                     {user.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
-                <span className="hidden text-sm font-medium text-slate-700 dark:text-slate-200 sm:inline">
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                   {user.name}
                 </span>
               </Link>
@@ -101,12 +120,12 @@ function AppHeader() {
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign Out</span>
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
         ) : (
-          <nav className="flex items-center gap-2">
+          <nav className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
             <NavLink
               to="/login"
@@ -122,7 +141,97 @@ function AppHeader() {
             </NavLink>
           </nav>
         )}
+
+        {/* Mobile controls + hamburger button */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile hamburger drawer */}
+      {menuOpen && (
+        <div className="border-t border-slate-200/80 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:hidden">
+          {isAuthenticated && user ? (
+            <div className="space-y-2">
+              <nav className="flex flex-col gap-1">
+                {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === '/'}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{label}</span>
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 dark:border-slate-800">
+                <Link
+                  to="/account"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name}
+                      className="h-7 w-7 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+                    />
+                  ) : (
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                      {user.name.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  <span>{user.name}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={logoutMutation.isPending}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <nav className="flex flex-col gap-1">
+              <NavLink
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-slate-900 text-white dark:bg-indigo-600'
+                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                  }`
+                }
+              >
+                Sign In
+              </NavLink>
+            </nav>
+          )}
+        </div>
+      )}
     </header>
   );
 }
@@ -203,8 +312,7 @@ export function App() {
               Built by{' '}
               <strong className="font-medium text-slate-700 dark:text-slate-200">
                 NandhaKumar Chinnasami
-              </strong>{' '}
-              · MERN + TypeScript + RAG + MCP
+              </strong>
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <Link
