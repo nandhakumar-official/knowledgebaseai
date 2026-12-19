@@ -3,13 +3,13 @@ import { FileText, Search, Sparkles, Trash2, Upload } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  type DocumentInsights,
   deleteDocument,
   extractDocumentInsights,
   fetchDocument,
   fetchDocuments,
   uploadDocument,
 } from '../lib/api';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -20,6 +20,7 @@ function formatBytes(bytes: number): string {
 export function DocumentsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -29,7 +30,6 @@ export function DocumentsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get('id'));
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [activePageFilter, setActivePageFilter] = useState<number | 'all'>('all');
-  const [insightsByDoc, setInsightsByDoc] = useState<Record<string, DocumentInsights>>({});
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchInput), 200);
@@ -79,6 +79,21 @@ export function DocumentsPage() {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+      showToast({
+        type: 'success',
+        title: 'Document uploaded',
+        message: `"${uploaded.title}" is ready (${uploaded.pageCount} ${uploaded.pageCount === 1 ? 'page' : 'pages'}).`,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Upload failed',
+        message: formatFriendlyError(
+          err,
+          'We could not upload or read that file. Please try another supported document.',
+        ),
+      });
     },
   });
 
@@ -91,25 +106,65 @@ export function DocumentsPage() {
         setSelectedId(null);
       }
       setConfirmDeleteId(null);
+      showToast({
+        type: 'success',
+        title: 'Document deleted',
+        message: 'The document was removed from your knowledge base.',
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not delete document',
+        message: formatFriendlyError(err),
+      });
     },
   });
 
   const insightsMutation = useMutation({
     mutationFn: extractDocumentInsights,
     onSuccess: (insights, docId) => {
-      setInsightsByDoc((prev) => ({ ...prev, [docId]: insights }));
+      const docTitle =
+        detailQuery.data?.id === docId
+          ? detailQuery.data.title
+          : documents.find((d) => d.id === docId)?.title ?? 'Document';
+
+      const keyPointBullets = insights.keyPoints
+        .slice(0, 2)
+        .map((kp) => (kp.pageNumber ? `${kp.point} (p. ${kp.pageNumber})` : kp.point));
+      const dateBullets = insights.dates
+        .slice(0, 2)
+        .map((d) =>
+          d.pageNumber ? `${d.date}: ${d.event} (p. ${d.pageNumber})` : `${d.date}: ${d.event}`,
+        );
+
+      showToast({
+        type: 'info',
+        title: `Key Points & Dates · ${docTitle}`,
+        message: insights.summary,
+        bullets: [...keyPointBullets, ...dateBullets].slice(0, 3),
+        durationMs: 12000,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not extract key points',
+        message: formatFriendlyError(
+          err,
+          'The AI assistant could not analyze this document right now. Please try again in a moment.',
+        ),
+      });
     },
   });
 
-  async function handleUpload(e: FormEvent) {
+  function handleUpload(e: FormEvent) {
     e.preventDefault();
     if (!selectedFile) return;
-    await uploadMutation.mutateAsync({ file: selectedFile, title: customTitle });
+    uploadMutation.mutate({ file: selectedFile, title: customTitle });
   }
 
-  const activeError = uploadMutation.error ?? deleteMutation.error ?? insightsMutation.error;
   const activeDoc = detailQuery.data;
-  const activeInsights = activeDoc ? insightsByDoc[activeDoc.id] : undefined;
 
   const visiblePages =
     activeDoc?.pages.filter(
@@ -175,15 +230,6 @@ export function DocumentsPage() {
             </button>
           </div>
         </div>
-
-        {activeError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700"
-          >
-            {activeError.message}
-          </div>
-        )}
       </form>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -203,7 +249,9 @@ export function DocumentsPage() {
             {listQuery.isLoading ? (
               <p className="p-4 text-sm text-slate-500">Loading documents...</p>
             ) : listQuery.isError ? (
-              <p className="p-4 text-sm text-rose-600">{listQuery.error.message}</p>
+              <p className="p-4 text-sm text-rose-600">
+                {formatFriendlyError(listQuery.error, 'Could not load your documents.')}
+              </p>
             ) : documents.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-500">
                 {debouncedSearch
@@ -330,48 +378,6 @@ export function DocumentsPage() {
                     )}
                   </div>
                 </div>
-
-                {activeInsights && (
-                  <div className="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/50 p-4 text-sm">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
-                      Extracted Insights
-                    </h3>
-                    <p className="text-slate-800">{activeInsights.summary}</p>
-
-                    {activeInsights.keyPoints.length > 0 && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">Key Points</p>
-                        <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-slate-700">
-                          {activeInsights.keyPoints.map((kp, i) => (
-                            <li key={i}>
-                              {kp.point}
-                              {kp.pageNumber ? (
-                                <span className="ml-1.5 text-indigo-700">(p. {kp.pageNumber})</span>
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {activeInsights.dates.length > 0 && (
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">Important Dates</p>
-                        <ul className="mt-1 space-y-1 text-xs text-slate-700">
-                          {activeInsights.dates.map((d, i) => (
-                            <li key={i}>
-                              <span className="font-medium text-slate-900">{d.date}:</span>{' '}
-                              {d.event}
-                              {d.pageNumber ? (
-                                <span className="ml-1.5 text-indigo-700">(p. {d.pageNumber})</span>
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 {activeDoc.pages.length > 1 && (
                   <div className="flex flex-wrap items-center gap-1.5">

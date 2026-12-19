@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute, useAuth, useLogout } from './lib/auth';
+import { ToastProvider } from './lib/toast';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
 import { AskPage } from './pages/AskPage';
@@ -125,8 +126,9 @@ function AppHeader() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <ToastProvider>
+      <BrowserRouter>
+        <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
         <AppHeader />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
@@ -229,8 +231,9 @@ export function App() {
             </div>
           </div>
         </footer>
-      </div>
-    </BrowserRouter>
+        </div>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

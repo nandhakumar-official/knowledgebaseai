@@ -65,12 +65,17 @@ async function callGeminiParts(
 
     if (!response.ok) {
       const errorText = await response.text();
+      console.error(`[gemini] API error (${response.status}):`, errorText);
       const status = response.status === 429 || response.status === 503 ? response.status : 502;
-      throw new AppError(
-        `Gemini request failed (${response.status}): ${errorText}`,
-        status,
-        'LLM_API_ERROR',
-      );
+      const friendlyMessage =
+        response.status === 429
+          ? 'AI rate limit reached. Please wait a few seconds and try again.'
+          : response.status === 503
+            ? 'The AI service is busy right now. Please try again in a moment.'
+            : response.status === 401 || response.status === 403
+              ? 'AI service credentials are invalid. Please contact the administrator.'
+              : 'The AI service could not complete this request. Please try again.';
+      throw new AppError(friendlyMessage, status, 'LLM_API_ERROR');
     }
 
     const payload = (await response.json()) as GeminiResponse;

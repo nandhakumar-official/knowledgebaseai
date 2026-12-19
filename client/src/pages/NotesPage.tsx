@@ -3,6 +3,7 @@ import { Languages, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { createNote, deleteNote, fetchNotes, type Note, updateNote } from '../lib/api';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 function parseTagsInput(raw: string): string[] {
   return raw
@@ -14,6 +15,7 @@ function parseTagsInput(raw: string): string[] {
 export function NotesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -68,6 +70,18 @@ export function NotesPage() {
       setSelectedId(created.id);
       setIsCreating(false);
       setIsEditing(false);
+      showToast({
+        type: 'success',
+        title: 'Note created',
+        message: `"${created.title}" was saved to your knowledge base.`,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not create note',
+        message: formatFriendlyError(err),
+      });
     },
   });
 
@@ -78,6 +92,18 @@ export function NotesPage() {
       await invalidateNotes();
       setSelectedId(updated.id);
       setIsEditing(false);
+      showToast({
+        type: 'success',
+        title: 'Note updated',
+        message: `"${updated.title}" has been updated.`,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not update note',
+        message: formatFriendlyError(err),
+      });
     },
   });
 
@@ -90,6 +116,18 @@ export function NotesPage() {
       }
       setConfirmDeleteId(null);
       setIsEditing(false);
+      showToast({
+        type: 'success',
+        title: 'Note deleted',
+        message: 'The note was removed from your knowledge base.',
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not delete note',
+        message: formatFriendlyError(err),
+      });
     },
   });
 
@@ -123,7 +161,7 @@ export function NotesPage() {
     updateMutation.reset();
   }
 
-  async function handleSave(e: FormEvent) {
+  function handleSave(e: FormEvent) {
     e.preventDefault();
     const payload = {
       title,
@@ -132,13 +170,12 @@ export function NotesPage() {
     };
 
     if (isCreating) {
-      await createMutation.mutateAsync(payload);
+      createMutation.mutate(payload);
     } else if (selectedNote) {
-      await updateMutation.mutateAsync({ id: selectedNote.id, input: payload });
+      updateMutation.mutate({ id: selectedNote.id, input: payload });
     }
   }
 
-  const activeError = createMutation.error ?? updateMutation.error ?? deleteMutation.error;
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
@@ -161,15 +198,6 @@ export function NotesPage() {
         </button>
       </div>
 
-      {activeError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-        >
-          {activeError.message}
-        </div>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-4">
           <div className="relative">
@@ -187,7 +215,9 @@ export function NotesPage() {
             {notesQuery.isLoading ? (
               <p className="p-4 text-sm text-slate-500">Loading notes...</p>
             ) : notesQuery.isError ? (
-              <p className="p-4 text-sm text-rose-600">{notesQuery.error.message}</p>
+              <p className="p-4 text-sm text-rose-600">
+                {formatFriendlyError(notesQuery.error, 'Could not load your notes.')}
+              </p>
             ) : notes.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-500">
                 {debouncedSearch

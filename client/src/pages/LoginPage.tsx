@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Check, Eye, EyeOff, Lock, ShieldCheck, X } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE_URL, fetchAuthProviders } from '../lib/api';
 import { useLogin, useRegister } from '../lib/auth';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   access_denied: 'Google sign-in was cancelled.',
@@ -35,6 +36,7 @@ export function LoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { showToast } = useToast();
 
   const providersQuery = useQuery({
     queryKey: ['auth', 'providers'],
@@ -50,6 +52,16 @@ export function LoginPage() {
     ? OAUTH_ERROR_MESSAGES[oauthErrorCode] ?? `Authentication failed (${oauthErrorCode}).`
     : null;
 
+  useEffect(() => {
+    if (oauthErrorMessage) {
+      showToast({
+        type: 'error',
+        title: 'Sign-in interrupted',
+        message: oauthErrorMessage,
+      });
+    }
+  }, [oauthErrorMessage, showToast]);
+
   const destination =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
 
@@ -64,16 +76,30 @@ export function LoginPage() {
     setClientValidationError(null);
 
     if (mode === 'register' && !passwordValid) {
-      setClientValidationError('Please satisfy all password requirements before creating an account.');
+      const msg = 'Please satisfy all password requirements before creating an account.';
+      setClientValidationError(msg);
+      showToast({
+        type: 'error',
+        title: 'Password is too weak',
+        message: msg,
+      });
       return;
     }
 
-    if (mode === 'login') {
-      await loginMutation.mutateAsync({ email, password });
-    } else {
-      await registerMutation.mutateAsync({ name, email, password });
+    try {
+      if (mode === 'login') {
+        await loginMutation.mutateAsync({ email, password });
+      } else {
+        await registerMutation.mutateAsync({ name, email, password });
+      }
+      navigate(destination, { replace: true });
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: mode === 'login' ? 'Sign in failed' : 'Sign up failed',
+        message: formatFriendlyError(err),
+      });
     }
-    navigate(destination, { replace: true });
   }
 
   function switchMode(nextMode: 'login' | 'register') {

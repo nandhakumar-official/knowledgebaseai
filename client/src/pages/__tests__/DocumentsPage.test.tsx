@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import * as api from '../../lib/api';
+import { ToastProvider } from '../../lib/toast';
 import { DocumentsPage } from '../DocumentsPage';
 
 vi.mock('../../lib/api');
@@ -53,5 +55,110 @@ describe('DocumentsPage', () => {
       expect(screen.getByText('Page 1')).toBeInTheDocument();
       expect(screen.getByText('Page 2')).toBeInTheDocument();
     });
+  });
+
+  it('shows extracted key points and dates in a toast instead of inside the document pane', async () => {
+    vi.mocked(api.fetchDocuments).mockResolvedValue([
+      {
+        id: 'd1',
+        title: 'Project Plan',
+        filename: 'plan.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 2048,
+        pageCount: 1,
+        preview: 'Launch on Oct 12.',
+        createdAt: '2026-12-18T00:00:00.000Z',
+        updatedAt: '2026-12-18T00:00:00.000Z',
+      },
+    ]);
+    vi.mocked(api.fetchDocument).mockResolvedValue({
+      id: 'd1',
+      title: 'Project Plan',
+      filename: 'plan.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 2048,
+      pageCount: 1,
+      preview: 'Launch on Oct 12.',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+      pages: [{ pageNumber: 1, text: 'Launch on Oct 12 with full RAG support.' }],
+    });
+    vi.mocked(api.extractDocumentInsights).mockResolvedValue({
+      summary: 'Short plan covering the October release.',
+      keyPoints: [{ point: 'Includes full RAG support', pageNumber: 1 }],
+      dates: [{ date: 'Oct 12', event: 'Release launch', pageNumber: 1 }],
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <DocumentsPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
+    );
+
+    const insightsButton = await screen.findByRole('button', { name: /key points & dates/i });
+    await userEvent.click(insightsButton);
+
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent('Short plan covering the October release.');
+    expect(toast).toHaveTextContent('Includes full RAG support (p. 1)');
+    expect(toast).toHaveTextContent('Oct 12: Release launch (p. 1)');
+    expect(screen.queryByText(/extracted insights/i)).not.toBeInTheDocument();
+  });
+
+  it('shows a plain-English error toast when AI extraction fails', async () => {
+    vi.mocked(api.fetchDocuments).mockResolvedValue([
+      {
+        id: 'd1',
+        title: 'Project Plan',
+        filename: 'plan.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 2048,
+        pageCount: 1,
+        preview: 'Launch on Oct 12.',
+        createdAt: '2026-12-18T00:00:00.000Z',
+        updatedAt: '2026-12-18T00:00:00.000Z',
+      },
+    ]);
+    vi.mocked(api.fetchDocument).mockResolvedValue({
+      id: 'd1',
+      title: 'Project Plan',
+      filename: 'plan.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 2048,
+      pageCount: 1,
+      preview: 'Launch on Oct 12.',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+      pages: [{ pageNumber: 1, text: 'Launch on Oct 12.' }],
+    });
+    const rawApiErr = Object.assign(
+      new Error('Gemini request failed (429): {"error":"quota exceeded"}'),
+      { status: 429 },
+    );
+    vi.mocked(api.extractDocumentInsights).mockRejectedValue(rawApiErr);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <DocumentsPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
+    );
+
+    const insightsButton = await screen.findByRole('button', { name: /key points & dates/i });
+    await userEvent.click(insightsButton);
+
+    const alertToast = await screen.findByRole('alert');
+    expect(alertToast).toHaveTextContent('Could not extract key points');
+    expect(alertToast).toHaveTextContent(/AI service is busy right now/i);
+    expect(alertToast).not.toHaveTextContent('quota exceeded');
   });
 });

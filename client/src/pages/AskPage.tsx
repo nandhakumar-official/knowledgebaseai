@@ -10,6 +10,7 @@ import {
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { type AskResponse, askKnowledgeBase, reindexKnowledgeBase } from '../lib/api';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 interface ChatMessage {
   id: string;
@@ -25,6 +26,7 @@ const STARTER_QUESTIONS = [
 ];
 
 export function AskPage() {
+  const { showToast } = useToast();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -42,6 +44,16 @@ export function AskPage() {
         },
       ]);
     },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'AI request failed',
+        message: formatFriendlyError(
+          err,
+          'The AI agent could not answer right now. Please try again in a moment.',
+        ),
+      });
+    },
   });
 
   useEffect(() => {
@@ -52,9 +64,23 @@ export function AskPage() {
 
   const reindexMutation = useMutation({
     mutationFn: reindexKnowledgeBase,
+    onSuccess: (stats) => {
+      showToast({
+        type: 'success',
+        title: 'Knowledge base synced',
+        message: `Indexed ${stats.notesIndexed} notes and ${stats.documentsIndexed} documents (${stats.chunksIndexed} chunks).`,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Sync failed',
+        message: formatFriendlyError(err, 'Could not refresh search index right now.'),
+      });
+    },
   });
 
-  async function submitQuestion(text: string) {
+  function submitQuestion(text: string) {
     const trimmed = text.trim();
     if (!trimmed || askMutation.isPending) return;
 
@@ -68,7 +94,7 @@ export function AskPage() {
       },
     ]);
 
-    await askMutation.mutateAsync(trimmed);
+    askMutation.mutate(trimmed);
   }
 
   function handleSubmit(e: FormEvent) {
@@ -115,23 +141,6 @@ export function AskPage() {
           )}
         </div>
       </div>
-
-      {reindexMutation.data && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-800">
-          Indexed {reindexMutation.data.notesIndexed} notes and{' '}
-          {reindexMutation.data.documentsIndexed} documents ({reindexMutation.data.chunksIndexed}{' '}
-          chunks).
-        </div>
-      )}
-
-      {(askMutation.error || reindexMutation.error) && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-        >
-          {askMutation.error?.message ?? reindexMutation.error?.message}
-        </div>
-      )}
 
       <div className="flex h-[65vh] min-h-[460px] flex-col justify-between rounded-xl border border-slate-200 bg-white shadow-xs">
         <div className="flex-1 space-y-4 overflow-y-auto p-5">

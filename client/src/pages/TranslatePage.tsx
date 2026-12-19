@@ -11,6 +11,7 @@ import {
   fetchNotes,
   translateNoteOrText,
 } from '../lib/api';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 const TARGET_OPTIONS: Array<{ value: TranslationLanguage; label: string }> = [
   { value: 'english', label: 'English' },
@@ -32,6 +33,7 @@ function isNoteTranslation(
 export function TranslatePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const [inputMode, setInputMode] = useState<'note' | 'text'>(() =>
     searchParams.get('noteId') ? 'note' : 'note',
@@ -76,6 +78,16 @@ export function TranslatePage() {
       setCopied(false);
       setSavedNotice(null);
     },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Translation failed',
+        message: formatFriendlyError(
+          err,
+          'Could not translate right now. Please try again in a moment.',
+        ),
+      });
+    },
   });
 
   const saveAsNoteMutation = useMutation({
@@ -86,6 +98,18 @@ export function TranslatePage() {
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
       ]);
       setSavedNotice(`Saved "${created.title}" to Notes.`);
+      showToast({
+        type: 'success',
+        title: 'Saved as note',
+        message: `"${created.title}" was added to your notes.`,
+      });
+    },
+    onError: (err) => {
+      showToast({
+        type: 'error',
+        title: 'Could not save note',
+        message: formatFriendlyError(err),
+      });
     },
   });
 
@@ -96,18 +120,18 @@ export function TranslatePage() {
     setSourceLanguage(prevTarget);
   }
 
-  async function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (inputMode === 'note') {
       if (!selectedNoteId) return;
-      await translateMutation.mutateAsync({
+      translateMutation.mutate({
         noteId: selectedNoteId,
         sourceLanguage,
         targetLanguage,
       });
     } else {
       if (!customText.trim()) return;
-      await translateMutation.mutateAsync({
+      translateMutation.mutate({
         text: customText,
         sourceLanguage,
         targetLanguage,
@@ -131,17 +155,15 @@ export function TranslatePage() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  async function handleSaveAsNote() {
+  function handleSaveAsNote() {
     if (!result || !outputBody) return;
     const title = outputTitle ?? `Translation (${targetLanguage})`;
-    await saveAsNoteMutation.mutateAsync({
+    saveAsNoteMutation.mutate({
       title,
       content: outputBody,
       tags: ['translated', targetLanguage],
     });
   }
-
-  const activeError = translateMutation.error ?? saveAsNoteMutation.error;
 
   return (
     <div className="space-y-6">
@@ -274,15 +296,6 @@ export function TranslatePage() {
               placeholder="Type or paste English, Tamil (தமிழ்), or Tanglish text..."
               className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             />
-          </div>
-        )}
-
-        {activeError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700"
-          >
-            {activeError.message}
           </div>
         )}
 

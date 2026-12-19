@@ -2,11 +2,13 @@ import { AlertTriangle, Mail, Shield, Trash2, User as UserIcon } from 'lucide-re
 import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useDeleteAccount } from '../lib/auth';
+import { formatFriendlyError, useToast } from '../lib/toast';
 
 export function AccountPage() {
   const { user } = useAuth();
   const deleteAccountMutation = useDeleteAccount();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -14,8 +16,21 @@ export function AccountPage() {
   async function handleDeleteAccount(e: FormEvent) {
     e.preventDefault();
     if (confirmText.trim().toUpperCase() !== 'DELETE') return;
-    await deleteAccountMutation.mutateAsync();
-    navigate('/login', { replace: true });
+    try {
+      await deleteAccountMutation.mutateAsync();
+      showToast({
+        type: 'success',
+        title: 'Account deleted',
+        message: 'Your account and saved data have been permanently deleted.',
+      });
+      navigate('/login', { replace: true });
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Could not delete account',
+        message: formatFriendlyError(err),
+      });
+    }
   }
 
   return (

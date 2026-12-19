@@ -132,25 +132,61 @@ export class ApiError extends Error {
   }
 }
 
+function mapStatusToFriendlyMessage(status: number): string {
+  if (status === 400) {
+    return 'Please check your input and try again.';
+  }
+  if (status === 401) {
+    return 'Your session has expired or your sign-in details are incorrect. Please sign in again.';
+  }
+  if (status === 403) {
+    return 'You do not have permission to perform this action.';
+  }
+  if (status === 404) {
+    return 'The requested item could not be found. It may have been deleted.';
+  }
+  if (status === 413) {
+    return 'The uploaded file is too large. Please choose a smaller file (max 10 MB).';
+  }
+  if (status === 429) {
+    return 'The AI service is busy right now due to rate limits. Please wait a few seconds and try again.';
+  }
+  if (status === 502 || status === 503 || status === 504) {
+    return 'The AI or backend service is temporarily unavailable. Please try again in a moment.';
+  }
+  if (status >= 500) {
+    return 'Something went wrong on our server. Please try again in a moment.';
+  }
+  return 'Something went wrong. Please try again.';
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...init?.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      credentials: 'include',
+      headers: {
+        ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...init?.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the server. Please check your connection and try again.',
+      0,
+    );
+  }
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = mapStatusToFriendlyMessage(response.status);
     try {
       const payload = (await response.json()) as { error?: { message?: string } };
       if (payload.error?.message) {
         message = payload.error.message;
       }
     } catch {
-      // Fallback to default message if response is not JSON
+      // Fallback to friendly status message if response is not JSON
     }
     throw new ApiError(message, response.status);
   }

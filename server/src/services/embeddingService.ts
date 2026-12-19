@@ -52,12 +52,13 @@ export async function embedTexts(
 
     if (!response.ok) {
       const errorText = await response.text();
+      console.error(`[embeddings] API error (${response.status}):`, errorText);
       const status = response.status === 429 ? 429 : 502;
-      throw new AppError(
-        `Gemini embedding request failed (${response.status}): ${errorText}`,
-        status,
-        'EMBEDDING_API_ERROR',
-      );
+      const friendlyMessage =
+        response.status === 429
+          ? 'Embedding rate limit reached. Please wait a few seconds and try again.'
+          : 'Could not index document embeddings right now. Please try again shortly.';
+      throw new AppError(friendlyMessage, status, 'EMBEDDING_API_ERROR');
     }
 
     const payload = (await response.json()) as { embeddings?: Array<{ values?: number[] }> };
