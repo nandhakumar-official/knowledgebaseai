@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { writeLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import {
   createNote,
@@ -49,7 +50,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-router.post('/', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/', writeLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = parseBody(createNoteSchema, req.body);
     const note = await createNote(req.user!.id, input);
@@ -59,7 +60,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.patch('/:id', writeLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = parseBody(updateNoteSchema, req.body);
     const note = await updateNote(req.user!.id, String(req.params.id), input);
@@ -69,7 +70,7 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction) => 
   }
 });
 
-router.delete('/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/:id', writeLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     await deleteNote(req.user!.id, String(req.params.id));
     res.json({ ok: true });

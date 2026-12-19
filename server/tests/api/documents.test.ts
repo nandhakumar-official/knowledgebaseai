@@ -29,6 +29,8 @@ describe('Documents Upload API', () => {
   const samplePdfPath = path.resolve(__dirname, '../../../node_modules/pdf-parse/test/data/04-valid.pdf');
 
   beforeEach(() => {
+    jest.clearAllMocks();
+    (KnowledgeDocument.find as jest.Mock).mockResolvedValue([]);
     (User.findById as jest.Mock).mockResolvedValue({
       _id: USER_ID,
       name: 'Doc User',
@@ -114,5 +116,54 @@ describe('Documents Upload API', () => {
       sourceType: 'document',
       sourceId: DOC_ID,
     });
+  });
+
+  it('rejects uploads with 413 once user reaches the 20 MB storage limit and allows upload after deletion', async () => {
+    (KnowledgeDocument.find as jest.Mock).mockResolvedValue([
+      { sizeBytes: 19 * 1024 * 1024 },
+      { sizeBytes: 1024 * 1024 },
+    ]);
+
+    const blocked = await request(app)
+      .post('/api/documents/upload')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('file', Buffer.from('New file exceeding 20 MB quota'), {
+        filename: 'extra.txt',
+        contentType: 'text/plain',
+      });
+
+    expect(blocked.status).toBe(413);
+    expect(blocked.body.error.code).toBe('STORAGE_LIMIT_EXCEEDED');
+    expect(blocked.body.error.message).toMatch(/20\.0 MB of 20 MB used/i);
+    expect(blocked.body.error.message).toMatch(/remove an existing document/i);
+    expect(KnowledgeDocument.create).not.toHaveBeenCalled();
+    expect(vectorSearchService.indexSourceChunks).not.toHaveBeenCalled();
+
+    // Simulate user deleting the 1 MB document so space drops to 19 MB
+    (KnowledgeDocument.findOneAndDelete as jest.Mock).mockResolvedValue({ _id: DOC_ID });
+    const deleted = await request(app)
+      .delete(`/api/documents/${DOC_ID}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(deleted.status).toBe(200);
+
+    (KnowledgeDocument.find as jest.Mock).mockResolvedValue([{ sizeBytes: 19 * 1024 * 1024 }]);
+    const now = new Date('2026-12-18T00:00:00.000Z');
+    (KnowledgeDocument.create as jest.Mock).mockImplementation(async (doc) => ({
+      _id: DOC_ID,
+      ...doc,
+      createdAt: now,
+      updatedAt: now,
+    }));
+
+    const allowed = await request(app)
+      .post('/api/documents/upload')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('file', Buffer.from('New document fits within 20 MB'), {
+        filename: 'fits.txt',
+        contentType: 'text/plain',
+      });
+
+    expect(allowed.status).toBe(201);
+    expect(allowed.body.document.title).toBe('fits');
   });
 });

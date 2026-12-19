@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { env } from '../config/env';
+import { authLimiter, writeLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import {
   OAUTH_STATE_COOKIE_NAME,
@@ -46,7 +47,7 @@ router.get('/providers', (_req: Request, res: Response) => {
   });
 });
 
-router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/register', authLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = parseBody(registerSchema, req.body);
     const result = await registerWithPassword(input);
@@ -57,7 +58,7 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
   }
 });
 
-router.post('/login', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/login', authLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = parseBody(loginSchema, req.body);
     const result = await loginWithPassword(input);
@@ -77,7 +78,7 @@ router.get('/me', requireAuth, (req: Request, res: Response) => {
   res.json({ user: req.user });
 });
 
-router.delete('/account', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/account', requireAuth, writeLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     await deleteUserAccount(req.user!.id);
     clearAuthCookie(res);
@@ -87,7 +88,7 @@ router.delete('/account', requireAuth, async (req: Request, res: Response, next:
   }
 });
 
-router.get('/google', (_req: Request, res: Response) => {
+router.get('/google', authLimiter, (_req: Request, res: Response) => {
   if (!isGoogleOAuthConfigured()) {
     res.redirect(`${env.CLIENT_URL}/login?error=google_oauth_unconfigured`);
     return;
@@ -105,7 +106,7 @@ router.get('/google', (_req: Request, res: Response) => {
   res.redirect(buildGoogleAuthUrl(state));
 });
 
-router.get('/google/callback', async (req: Request, res: Response) => {
+router.get('/google/callback', authLimiter, async (req: Request, res: Response) => {
   const oauthError = typeof req.query.error === 'string' ? req.query.error : null;
   if (oauthError) {
     res.redirect(`${env.CLIENT_URL}/login?error=${encodeURIComponent(oauthError)}`);

@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { aiLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import { translateNoteById, translateText } from '../services/translationService';
 import { parseBody } from '../utils/validation';
@@ -22,7 +23,7 @@ const translateSchema = z
 
 router.use(requireAuth);
 
-router.post('/', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/', aiLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const input = parseBody(translateSchema, req.body);
 

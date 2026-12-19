@@ -8,6 +8,7 @@ import morgan from 'morgan';
 import { env } from './config/env';
 import { getMongoStatus } from './db/mongo';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { globalApiLimiter } from './middleware/rateLimiter';
 import authRoutes from './routes/authRoutes';
 import askRoutes from './routes/askRoutes';
 import dashboardRoutes from './routes/dashboardRoutes';
@@ -44,6 +45,8 @@ export function createApp(): Express {
   if (env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));
   }
+
+  app.use('/api', globalApiLimiter);
 
   app.get('/api/health', (_req, res) => {
     res.json({

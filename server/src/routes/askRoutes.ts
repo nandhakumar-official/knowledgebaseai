@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { aiLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import { askKnowledgeBase } from '../services/ragService';
 import { parseBody } from '../utils/validation';
@@ -12,7 +13,7 @@ const askSchema = z.object({
 
 router.use(requireAuth);
 
-router.post('/', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/', aiLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { question } = parseBody(askSchema, req.body);
     const result = await askKnowledgeBase(req.user!.id, question);

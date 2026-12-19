@@ -9,6 +9,8 @@ import { chunkDocumentPages } from './chunkService';
 import { extractDocumentPages } from './documentExtractorService';
 import { deleteSourceChunks, indexSourceChunks } from './vectorSearchService';
 
+export const MAX_USER_DOCUMENT_STORAGE_BYTES = 20 * 1024 * 1024;
+
 export interface PublicDocumentSummary {
   id: string;
   title: string;
@@ -57,6 +59,21 @@ function defaultTitleFromFilename(filename: string): string {
   return stripped || filename || 'Untitled Document';
 }
 
+export async function getUserDocumentStorageStats(userId: string): Promise<{
+  usedBytes: number;
+  limitBytes: number;
+}> {
+  const docs = (await KnowledgeDocument.find({ userId })) ?? [];
+  const usedBytes = docs.reduce(
+    (sum, doc) => sum + (typeof doc.sizeBytes === 'number' ? doc.sizeBytes : 0),
+    0,
+  );
+  return {
+    usedBytes,
+    limitBytes: MAX_USER_DOCUMENT_STORAGE_BYTES,
+  };
+}
+
 export async function listDocuments(
   userId: string,
   search?: string,
@@ -90,6 +107,17 @@ export async function uploadDocumentFile(
   file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
   customTitle?: string,
 ): Promise<PublicDocumentDetail> {
+  const incomingBytes = file.size || file.buffer.length;
+  const { usedBytes, limitBytes } = await getUserDocumentStorageStats(userId);
+  if (usedBytes + incomingBytes > limitBytes) {
+    const usedMb = (usedBytes / (1024 * 1024)).toFixed(1);
+    throw new AppError(
+      `Storage limit reached (${usedMb} MB of 20 MB used). Please remove an existing document to upload a new one.`,
+      413,
+      'STORAGE_LIMIT_EXCEEDED',
+    );
+  }
+
   const extracted = await extractDocumentPages(file);
   const title = customTitle?.trim() || defaultTitleFromFilename(file.originalname);
 
@@ -98,7 +126,7 @@ export async function uploadDocumentFile(
     title: title.slice(0, 200),
     filename: file.originalname.slice(0, 255),
     mimeType: file.mimetype || 'application/octet-stream',
-    sizeBytes: file.size || file.buffer.length,
+    sizeBytes: incomingBytes,
     pageCount: extracted.pageCount,
     pages: extracted.pages,
   });

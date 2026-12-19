@@ -3,6 +3,7 @@ import { FileText, Search, Sparkles, Trash2, Upload } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  type DocumentSummary,
   deleteDocument,
   extractDocumentInsights,
   fetchDocument,
@@ -10,6 +11,8 @@ import {
   uploadDocument,
 } from '../lib/api';
 import { formatFriendlyError, useErrorToast, useToast } from '../lib/toast';
+
+const MAX_USER_STORAGE_BYTES = 20 * 1024 * 1024;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -172,8 +175,27 @@ export function DocumentsPage() {
   function handleUpload(e: FormEvent) {
     e.preventDefault();
     if (!selectedFile) return;
+
+    if (usedStorageBytes + selectedFile.size > MAX_USER_STORAGE_BYTES) {
+      const usedMb = (usedStorageBytes / (1024 * 1024)).toFixed(1);
+      showToast({
+        type: 'error',
+        title: 'Storage limit reached',
+        message: `You have used ${usedMb} MB of your 20 MB storage limit. Please remove an existing document to upload a new one.`,
+      });
+      return;
+    }
+
     uploadMutation.mutate({ file: selectedFile, title: customTitle });
   }
+
+  const storageDocs =
+    debouncedSearch === ''
+      ? documents
+      : (queryClient.getQueryData<DocumentSummary[]>(['documents', '']) ?? documents);
+  const usedStorageBytes = storageDocs.reduce((sum, doc) => sum + doc.sizeBytes, 0);
+  const storagePercent = Math.min(100, Math.round((usedStorageBytes / MAX_USER_STORAGE_BYTES) * 100));
+  const isStorageFull = usedStorageBytes >= MAX_USER_STORAGE_BYTES;
 
   const activeDoc = detailQuery.data;
 
@@ -184,12 +206,40 @@ export function DocumentsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents</h1>
-        <p className="text-sm text-slate-600">
-          Upload PDFs, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text/CSV/JSON, or images
-          to extract and index content.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents</h1>
+          <p className="text-sm text-slate-600">
+            Upload PDFs, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text/CSV/JSON, or images
+            to extract and index content.
+          </p>
+        </div>
+
+        <div className="w-full max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span className="text-slate-600">Storage Used</span>
+            <span className={isStorageFull ? 'text-rose-700' : 'text-slate-900'}>
+              {formatBytes(usedStorageBytes)} / 20 MB
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className={`h-full transition-all ${
+                isStorageFull
+                  ? 'bg-rose-600'
+                  : storagePercent >= 85
+                    ? 'bg-amber-500'
+                    : 'bg-slate-900'
+              }`}
+              style={{ width: `${storagePercent}%` }}
+            />
+          </div>
+          {isStorageFull && (
+            <p className="mt-1.5 text-[11px] text-rose-700">
+              Storage full. Delete a document below to upload a new one.
+            </p>
+          )}
+        </div>
       </div>
 
       <form

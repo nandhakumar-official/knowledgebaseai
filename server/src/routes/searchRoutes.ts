@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { AppError } from '../middleware/errorHandler';
+import { aiLimiter, reindexLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import { KnowledgeDocument } from '../models/Document';
 import { Note } from '../models/Note';
@@ -14,7 +15,7 @@ const router = Router();
 
 router.use(requireAuth);
 
-router.get('/', async (req: Request, res: Response, next: NextFunction) => {
+router.get('/', aiLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!q) {
@@ -35,7 +36,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-router.post('/reindex', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/reindex', reindexLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.user!.id;
     const [notes, documents, vectorIndex] = await Promise.all([

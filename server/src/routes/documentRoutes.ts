@@ -1,10 +1,12 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 import { AppError } from '../middleware/errorHandler';
+import { aiLimiter, writeLimiter } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import {
   deleteDocument,
   getDocumentById,
+  getUserDocumentStorageStats,
   listDocuments,
   uploadDocumentFile,
 } from '../services/documentService';
@@ -24,8 +26,11 @@ router.use(requireAuth);
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q : undefined;
-    const documents = await listDocuments(req.user!.id, q);
-    res.json({ documents });
+    const [documents, storage] = await Promise.all([
+      listDocuments(req.user!.id, q),
+      getUserDocumentStorageStats(req.user!.id),
+    ]);
+    res.json({ documents, storage });
   } catch (err) {
     next(err);
   }
@@ -40,7 +45,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-router.post('/:id/insights', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/:id/insights', aiLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const insights = await extractDocumentInsights(req.user!.id, String(req.params.id));
     res.json({ insights });
@@ -51,6 +56,7 @@ router.post('/:id/insights', async (req: Request, res: Response, next: NextFunct
 
 router.post(
   '/upload',
+  aiLimiter,
   upload.single('file'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -67,7 +73,7 @@ router.post(
   },
 );
 
-router.delete('/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/:id', writeLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     await deleteDocument(req.user!.id, String(req.params.id));
     res.json({ ok: true });

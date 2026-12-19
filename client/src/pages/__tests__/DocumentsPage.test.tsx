@@ -161,4 +161,56 @@ describe('DocumentsPage', () => {
     expect(alertToast).toHaveTextContent(/AI service is busy right now/i);
     expect(alertToast).not.toHaveTextContent('quota exceeded');
   });
+
+  it('shows storage limit error toast and skips upload when 20 MB quota would be exceeded', async () => {
+    vi.clearAllMocks();
+    vi.mocked(api.fetchDocuments).mockResolvedValue([
+      {
+        id: 'd1',
+        title: 'Large Archive',
+        filename: 'archive.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 20 * 1024 * 1024,
+        pageCount: 10,
+        preview: 'Big doc...',
+        createdAt: '2026-12-18T00:00:00.000Z',
+        updatedAt: '2026-12-18T00:00:00.000Z',
+      },
+    ]);
+    vi.mocked(api.fetchDocument).mockResolvedValue({
+      id: 'd1',
+      title: 'Large Archive',
+      filename: 'archive.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 20 * 1024 * 1024,
+      pageCount: 10,
+      preview: 'Big doc...',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+      pages: [{ pageNumber: 1, text: 'Archive page 1' }],
+    });
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <DocumentsPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
+    );
+
+    await screen.findByText('20.00 MB / 20 MB');
+
+    const fileInput = screen.getByLabelText(/document file/i);
+    const nextFile = new File(['hello'], 'new-note.txt', { type: 'text/plain' });
+    await userEvent.upload(fileInput, nextFile);
+    await userEvent.click(screen.getByRole('button', { name: /^upload$/i }));
+
+    const alertToast = await screen.findByRole('alert');
+    expect(alertToast).toHaveTextContent('Storage limit reached');
+    expect(alertToast).toHaveTextContent(/20 MB storage limit/i);
+    expect(api.uploadDocument).not.toHaveBeenCalled();
+  });
 });
