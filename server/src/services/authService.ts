@@ -129,10 +129,14 @@ export function isGoogleOAuthConfigured(): boolean {
   return Boolean(env.GOOGLE_CLIENT_ID.trim() && env.GOOGLE_CLIENT_SECRET.trim());
 }
 
-export function buildGoogleAuthUrl(state: string): string {
+export function buildGoogleAuthUrl(state: string, redirectUri?: string): string {
+  const callbackUrl =
+    redirectUri?.trim() ||
+    env.GOOGLE_CALLBACK_URL.trim() ||
+    `http://localhost:${env.PORT}/api/auth/google/callback`;
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
-    redirect_uri: env.GOOGLE_CALLBACK_URL,
+    redirect_uri: callbackUrl,
     response_type: 'code',
     scope: 'openid email profile',
     state,
@@ -141,7 +145,14 @@ export function buildGoogleAuthUrl(state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function exchangeGoogleCodeForProfile(code: string): Promise<GoogleProfile> {
+export async function exchangeGoogleCodeForProfile(
+  code: string,
+  redirectUri?: string,
+): Promise<GoogleProfile> {
+  const callbackUrl =
+    redirectUri?.trim() ||
+    env.GOOGLE_CALLBACK_URL.trim() ||
+    `http://localhost:${env.PORT}/api/auth/google/callback`;
   const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -149,7 +160,7 @@ export async function exchangeGoogleCodeForProfile(code: string): Promise<Google
       code,
       client_id: env.GOOGLE_CLIENT_ID,
       client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: env.GOOGLE_CALLBACK_URL,
+      redirect_uri: callbackUrl,
       grant_type: 'authorization_code',
     }),
   });

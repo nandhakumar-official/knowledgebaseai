@@ -88,7 +88,24 @@ router.delete('/account', requireAuth, writeLimiter, async (req: Request, res: R
   }
 });
 
-router.get('/google', authLimiter, (_req: Request, res: Response) => {
+function resolveGoogleCallbackUrl(req: Request): string {
+  const configured = env.GOOGLE_CALLBACK_URL.trim();
+  if (configured) {
+    return configured;
+  }
+
+  const forwardedHost = req.get('x-forwarded-host') || req.get('host');
+  if (forwardedHost) {
+    const protocol = (req.get('x-forwarded-proto') || req.protocol || 'http')
+      .split(',')[0]!
+      .trim();
+    return `${protocol}://${forwardedHost}/api/auth/google/callback`;
+  }
+
+  return `http://localhost:${env.PORT}/api/auth/google/callback`;
+}
+
+router.get('/google', authLimiter, (req: Request, res: Response) => {
   if (!isGoogleOAuthConfigured()) {
     res.redirect(`${env.CLIENT_URL}/login?error=google_oauth_unconfigured`);
     return;
@@ -103,7 +120,8 @@ router.get('/google', authLimiter, (_req: Request, res: Response) => {
     path: '/',
   });
 
-  res.redirect(buildGoogleAuthUrl(state));
+  const redirectUri = resolveGoogleCallbackUrl(req);
+  res.redirect(buildGoogleAuthUrl(state, redirectUri));
 });
 
 router.get('/google/callback', authLimiter, async (req: Request, res: Response) => {
@@ -130,7 +148,8 @@ router.get('/google/callback', authLimiter, async (req: Request, res: Response) 
   }
 
   try {
-    const profile = await exchangeGoogleCodeForProfile(code);
+    const redirectUri = resolveGoogleCallbackUrl(req);
+    const profile = await exchangeGoogleCodeForProfile(code, redirectUri);
     const { token } = await upsertGoogleUser(profile);
     setAuthCookie(res, token);
     res.redirect(`${env.CLIENT_URL}/`);

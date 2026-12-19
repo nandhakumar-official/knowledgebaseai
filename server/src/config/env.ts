@@ -16,10 +16,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().default(DEV_FALLBACK_JWT_SECRET),
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
-  GOOGLE_CALLBACK_URL: z
-    .string()
-    .optional()
-    .default('http://localhost:5000/api/auth/google/callback'),
+  GOOGLE_CALLBACK_URL: z.string().optional().default(''),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default('gemini-3.5-flash-lite'),
   GEMINI_EMBEDDING_MODEL: z.string().optional().default('gemini-embedding-001'),
