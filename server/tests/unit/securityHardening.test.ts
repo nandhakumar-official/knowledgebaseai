@@ -50,4 +50,21 @@ describe('Security Hardening', () => {
       process.env = originalEnv;
     }
   });
+
+  it('sanitizes whitespace, quotes, newlines, and trailing slashes from CLIENT_URL', () => {
+    const originalEnv = { ...process.env };
+    try {
+      process.env.NODE_ENV = 'test';
+      process.env.CLIENT_URL = ' "https://knowledgebase-ai-uxwt.onrender.com/\n" ';
+      process.env.GOOGLE_CALLBACK_URL =
+        ' "https://knowledgebase-ai-uxwt.onrender.com/api/auth/google/callback\r\n" ';
+      const loaded = loadEnv();
+      expect(loaded.CLIENT_URL).toBe('https://knowledgebase-ai-uxwt.onrender.com');
+      expect(loaded.GOOGLE_CALLBACK_URL).toBe(
+        'https://knowledgebase-ai-uxwt.onrender.com/api/auth/google/callback',
+      );
+    } finally {
+      process.env = originalEnv;
+    }
+  });
 });

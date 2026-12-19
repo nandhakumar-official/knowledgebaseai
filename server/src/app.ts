@@ -19,6 +19,15 @@ import searchRoutes from './routes/searchRoutes';
 import statsRoutes from './routes/statsRoutes';
 import translateRoutes from './routes/translateRoutes';
 
+function resolveAllowedOrigin(rawClientUrl: string): string {
+  const cleaned = rawClientUrl.replace(/[\r\n\t\0-\x1f\x7f]/g, '').trim();
+  try {
+    return new URL(cleaned).origin;
+  } catch {
+    return cleaned.replace(/\/+$/, '');
+  }
+}
+
 export function createApp(): Express {
   const app = express();
 
@@ -34,7 +43,7 @@ export function createApp(): Express {
       },
     }),
   );
-  const allowedOrigin = env.CLIENT_URL.replace(/\/+$/, '');
+  const allowedOrigin = resolveAllowedOrigin(env.CLIENT_URL);
   app.use(
     cors({
       origin: allowedOrigin,

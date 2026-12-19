@@ -8,15 +8,26 @@ dotenv.config();
 
 const DEV_FALLBACK_JWT_SECRET = 'dev-insecure-secret-change-in-production';
 
+function sanitizeEnvUrl(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const cleaned = value
+    .replace(/[\r\n\t\0-\x1f\x7f]/g, '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .replace(/\/+$/, '');
+  return cleaned === '' ? undefined : cleaned;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  CLIENT_URL: z.preprocess(sanitizeEnvUrl, z.string().url().default('http://localhost:5173')),
   MONGODB_URI: z.string().optional().default(''),
   JWT_SECRET: z.string().default(DEV_FALLBACK_JWT_SECRET),
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
-  GOOGLE_CALLBACK_URL: z.string().optional().default(''),
+  GOOGLE_CALLBACK_URL: z.preprocess(sanitizeEnvUrl, z.string().optional().default('')),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default('gemini-3.5-flash-lite'),
   GEMINI_EMBEDDING_MODEL: z.string().optional().default('gemini-embedding-001'),

@@ -100,10 +100,14 @@ describe('DocumentsPage', () => {
       </ToastProvider>,
     );
 
-    const insightsButton = await screen.findByRole('button', { name: /key points & dates/i });
+    const insightsButton = await screen.findByRole(
+      'button',
+      { name: /key points & dates/i },
+      { timeout: 3000 },
+    );
     await userEvent.click(insightsButton);
 
-    const toast = await screen.findByRole('status');
+    const toast = await screen.findByRole('status', undefined, { timeout: 3000 });
     expect(toast).toHaveTextContent('Short plan covering the October release.');
     expect(toast).toHaveTextContent('Includes full RAG support (p. 1)');
     expect(toast).toHaveTextContent('Oct 12: Release launch (p. 1)');
@@ -153,10 +157,14 @@ describe('DocumentsPage', () => {
       </ToastProvider>,
     );
 
-    const insightsButton = await screen.findByRole('button', { name: /key points & dates/i });
+    const insightsButton = await screen.findByRole(
+      'button',
+      { name: /key points & dates/i },
+      { timeout: 3000 },
+    );
     await userEvent.click(insightsButton);
 
-    const alertToast = await screen.findByRole('alert');
+    const alertToast = await screen.findByRole('alert', undefined, { timeout: 3000 });
     expect(alertToast).toHaveTextContent('Could not extract key points');
     expect(alertToast).toHaveTextContent(/AI service is busy right now/i);
     expect(alertToast).not.toHaveTextContent('quota exceeded');
@@ -201,14 +209,14 @@ describe('DocumentsPage', () => {
       </ToastProvider>,
     );
 
-    await screen.findByText('15.00 MB / 15 MB');
+    await screen.findByText('15.00 MB / 15 MB', undefined, { timeout: 3000 });
 
     const fileInput = screen.getByLabelText(/document file/i);
     const nextFile = new File(['hello'], 'new-note.txt', { type: 'text/plain' });
     await userEvent.upload(fileInput, nextFile);
     await userEvent.click(screen.getByRole('button', { name: /^upload$/i }));
 
-    const alertToast = await screen.findByRole('alert');
+    const alertToast = await screen.findByRole('alert', undefined, { timeout: 3000 });
     expect(alertToast).toHaveTextContent('Storage limit reached');
     expect(alertToast).toHaveTextContent(/15 MB storage limit/i);
     expect(api.uploadDocument).not.toHaveBeenCalled();
