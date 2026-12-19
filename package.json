@@ -1,0 +1,25 @@
+{
+  "name": "mern-rag-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript MERN knowledge base with OAuth 2.0, RAG over notes & PDFs, translation, and MCP server",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "test": "npm test -w server && npm test -w client",
+    "test:e2e": "playwright test",
+    "start": "npm run start -w server",
+    "mcp": "npm run mcp -w server"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^9.1.2"
+  }
+}

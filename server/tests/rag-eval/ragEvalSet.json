@@ -1,0 +1,129 @@
+[
+  {
+    "id": "rag-1",
+    "question": "When do production releases occur?",
+    "expectedGrounded": true,
+    "expectedAnswerSubstring": "Tuesday at 10:00 AM",
+    "expectedSourceTitle": "Release Runbook",
+    "expectedPageNumber": null,
+    "mockChunks": [
+      {
+        "id": "c1",
+        "sourceType": "note",
+        "sourceId": "note-1",
+        "sourceTitle": "Release Runbook",
+        "pageNumber": null,
+        "chunkIndex": 0,
+        "text": "Production releases run every Tuesday at 10:00 AM UTC after CI checks pass.",
+        "score": 0.91
+      }
+    ],
+    "mockGeminiJson": {
+      "known": true,
+      "answer": "Production releases occur every Tuesday at 10:00 AM UTC after CI checks pass.",
+      "citedSources": [1]
+    }
+  },
+  {
+    "id": "rag-2",
+    "question": "What is the maximum PDF upload size?",
+    "expectedGrounded": true,
+    "expectedAnswerSubstring": "10 MB",
+    "expectedSourceTitle": "API Specification",
+    "expectedPageNumber": 4,
+    "mockChunks": [
+      {
+        "id": "c2",
+        "sourceType": "document",
+        "sourceId": "doc-1",
+        "sourceTitle": "API Specification",
+        "pageNumber": 4,
+        "chunkIndex": 0,
+        "text": "PDF uploads are capped at 10 MB per file and processed page by page.",
+        "score": 0.88
+      }
+    ],
+    "mockGeminiJson": {
+      "known": true,
+      "answer": "The maximum PDF upload size is 10 MB per file.",
+      "citedSources": [1]
+    }
+  },
+  {
+    "id": "rag-3",
+    "question": "Which embedding dimensions are configured for Atlas Vector Search?",
+    "expectedGrounded": true,
+    "expectedAnswerSubstring": "512",
+    "expectedSourceTitle": "Vector Index Notes",
+    "expectedPageNumber": 2,
+    "mockChunks": [
+      {
+        "id": "c3",
+        "sourceType": "document",
+        "sourceId": "doc-2",
+        "sourceTitle": "Vector Index Notes",
+        "pageNumber": 2,
+        "chunkIndex": 0,
+        "text": "Atlas index chunk_vector_index uses 512 dimensions with cosine similarity.",
+        "score": 0.86
+      }
+    ],
+    "mockGeminiJson": {
+      "known": true,
+      "answer": "The Atlas Vector Search index is configured with 512 dimensions and cosine similarity.",
+      "citedSources": [1]
+    }
+  },
+  {
+    "id": "rag-4",
+    "question": "What is the company stock ticker symbol?",
+    "expectedGrounded": false,
+    "expectedAnswerSubstring": "saved notes and PDF documents",
+    "expectedSourceTitle": null,
+    "expectedPageNumber": null,
+    "mockChunks": [
+      {
+        "id": "c4",
+        "sourceType": "note",
+        "sourceId": "note-1",
+        "sourceTitle": "Release Runbook",
+        "pageNumber": null,
+        "chunkIndex": 0,
+        "text": "Production releases run every Tuesday at 10:00 AM UTC.",
+        "score": 0.61
+      }
+    ],
+    "mockGeminiJson": {
+      "mode": "out_of_scope",
+      "known": false,
+      "answer": "I could not find that in your knowledge base—this assistant is specifically built for your saved notes and PDF documents.",
+      "citedSources": []
+    }
+  },
+  {
+    "id": "rag-5",
+    "question": "Who won the 2026 World Cup?",
+    "expectedGrounded": false,
+    "expectedAnswerSubstring": "do not contain information",
+    "expectedSourceTitle": null,
+    "expectedPageNumber": null,
+    "mockChunks": [
+      {
+        "id": "c5",
+        "sourceType": "document",
+        "sourceId": "doc-1",
+        "sourceTitle": "API Specification",
+        "pageNumber": 1,
+        "chunkIndex": 0,
+        "text": "Authentication uses OAuth 2.0 and JWT cookies.",
+        "score": 0.79
+      }
+    ],
+    "mockGeminiJson": {
+      "mode": "out_of_scope",
+      "known": false,
+      "answer": "Your saved notes and PDFs do not contain information on that topic, as this assistant only answers from your personal knowledge base.",
+      "citedSources": []
+    }
+  }
+]

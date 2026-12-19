@@ -1,0 +1,42 @@
+import path from 'node:path';
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+// Load .env from repo root whether commands run from root or server/
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+dotenv.config();
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  MONGODB_URI: z.string().optional().default(''),
+  JWT_SECRET: z.string().default('dev-insecure-secret-change-in-production'),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CALLBACK_URL: z
+    .string()
+    .optional()
+    .default('http://localhost:5000/api/auth/google/callback'),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().optional().default('gemini-3.5-flash-lite'),
+  GEMINI_EMBEDDING_MODEL: z.string().optional().default('gemini-embedding-001'),
+  VECTOR_INDEX_NAME: z.string().optional().default('chunk_vector_index'),
+  MCP_USER_ID: z.string().optional().default(''),
+  MCP_USER_EMAIL: z.string().optional().default(''),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function loadEnv(): Env {
+  const parsed = envSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid environment configuration: ${details}`);
+  }
+  return parsed.data;
+}
+
+export const env = loadEnv();

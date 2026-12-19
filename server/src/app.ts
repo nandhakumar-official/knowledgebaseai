@@ -1,0 +1,83 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { env } from './config/env';
+import { getMongoStatus } from './db/mongo';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import authRoutes from './routes/authRoutes';
+import askRoutes from './routes/askRoutes';
+import dashboardRoutes from './routes/dashboardRoutes';
+import documentRoutes from './routes/documentRoutes';
+import noteRoutes from './routes/noteRoutes';
+import searchRoutes from './routes/searchRoutes';
+import translateRoutes from './routes/translateRoutes';
+
+export function createApp(): Express {
+  const app = express();
+
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'img-src': ["'self'", 'data:', 'https:'],
+        },
+      },
+    }),
+  );
+  app.use(
+    cors({
+      origin: env.CLIENT_URL,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true }));
+  app.use(cookieParser());
+
+  if (env.NODE_ENV !== 'test') {
+    app.use(morgan('dev'));
+  }
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'mern-rag-mcp-server',
+      database: getMongoStatus(env.MONGODB_URI),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/ask', askRoutes);
+  app.use('/api/notes', noteRoutes);
+  app.use('/api/documents', documentRoutes);
+  app.use('/api/search', searchRoutes);
+  app.use('/api/translate', translateRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+
+  if (env.NODE_ENV === 'production') {
+    const clientDist = path.resolve(__dirname, '../../client/dist');
+    if (fs.existsSync(clientDist)) {
+      app.use(express.static(clientDist));
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api')) {
+          next();
+          return;
+        }
+        res.sendFile(path.join(clientDist, 'index.html'));
+      });
+    }
+  }
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
