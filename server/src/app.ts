@@ -33,9 +33,10 @@ export function createApp(): Express {
       },
     }),
   );
+  const allowedOrigin = env.CLIENT_URL.replace(/\/+$/, '');
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: allowedOrigin,
       credentials: true,
     }),
   );
