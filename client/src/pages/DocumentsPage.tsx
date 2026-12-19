@@ -9,7 +9,7 @@ import {
   fetchDocuments,
   uploadDocument,
 } from '../lib/api';
-import { formatFriendlyError, useToast } from '../lib/toast';
+import { formatFriendlyError, useErrorToast, useToast } from '../lib/toast';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -59,6 +59,17 @@ export function DocumentsPage() {
     queryFn: () => fetchDocument(effectiveSelectedId!),
     enabled: Boolean(effectiveSelectedId),
   });
+
+  useErrorToast(
+    listQuery.error,
+    'Could not load documents',
+    'Unable to load your documents right now.',
+  );
+  useErrorToast(
+    detailQuery.error,
+    'Could not open document',
+    'Unable to load this document right now.',
+  );
 
   const invalidateDocuments = async () => {
     await Promise.all([
@@ -249,9 +260,7 @@ export function DocumentsPage() {
             {listQuery.isLoading ? (
               <p className="p-4 text-sm text-slate-500">Loading documents...</p>
             ) : listQuery.isError ? (
-              <p className="p-4 text-sm text-rose-600">
-                {formatFriendlyError(listQuery.error, 'Could not load your documents.')}
-              </p>
+              <p className="p-4 text-sm text-slate-500">Unable to load documents right now.</p>
             ) : documents.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-500">
                 {debouncedSearch
@@ -321,7 +330,7 @@ export function DocumentsPage() {
             ) : detailQuery.isLoading ? (
               <p className="text-sm text-slate-500">Loading extracted text...</p>
             ) : detailQuery.isError ? (
-              <p className="text-sm text-rose-600">{detailQuery.error.message}</p>
+              <p className="text-sm text-slate-500">Unable to load this document right now.</p>
             ) : activeDoc ? (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import * as api from '../../lib/api';
+import { ToastProvider } from '../../lib/toast';
 import { LoginPage } from '../LoginPage';
 
 vi.mock('../../lib/api');
@@ -14,11 +15,13 @@ describe('LoginPage', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     render(
-      <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      </QueryClientProvider>,
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <LoginPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
     );
 
     expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
@@ -45,11 +48,13 @@ describe('LoginPage', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     render(
-      <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      </QueryClientProvider>,
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <LoginPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
     );
 
     await userEvent.type(screen.getByLabelText(/email address/i), 'alex@example.com');
@@ -80,11 +85,13 @@ describe('LoginPage', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     render(
-      <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      </QueryClientProvider>,
+      <ToastProvider>
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <LoginPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </ToastProvider>,
     );
 
     await userEvent.click(screen.getByRole('button', { name: /^sign up$/i }));

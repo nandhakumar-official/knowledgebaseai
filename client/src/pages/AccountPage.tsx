@@ -99,15 +99,6 @@ export function AccountPage() {
               indexed vector chunks. This action cannot be undone.
             </p>
 
-            {deleteAccountMutation.error && (
-              <div
-                role="alert"
-                className="mt-3 rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-sm text-rose-700"
-              >
-                {deleteAccountMutation.error.message}
-              </div>
-            )}
-
             {!confirmOpen ? (
               <button
                 type="button"

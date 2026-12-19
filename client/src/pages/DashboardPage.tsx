@@ -3,6 +3,7 @@ import { BookText, FileText, Languages, Plus, Sparkles, Upload } from 'lucide-re
 import { Link } from 'react-router-dom';
 import { fetchDashboard, fetchHealth } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { useErrorToast } from '../lib/toast';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -17,6 +18,12 @@ export function DashboardPage() {
     queryKey: ['dashboard'],
     queryFn: fetchDashboard,
   });
+
+  useErrorToast(
+    dashboardQuery.error,
+    'Could not load dashboard',
+    'Unable to load your dashboard summary right now.',
+  );
 
   const counts = dashboardQuery.data?.counts ?? { notes: 0, documents: 0 };
   const recentActivity = dashboardQuery.data?.recentActivity ?? [];
@@ -122,7 +129,7 @@ export function DashboardPage() {
         {dashboardQuery.isLoading ? (
           <p className="mt-3 text-sm text-slate-500">Loading recent activity...</p>
         ) : dashboardQuery.isError ? (
-          <p className="mt-3 text-sm text-rose-600">{dashboardQuery.error.message}</p>
+          <p className="mt-3 text-sm text-slate-500">Recent activity is unavailable right now.</p>
         ) : recentActivity.length === 0 ? (
           <div className="mt-3 rounded-xl border border-dashed border-slate-200 p-6 text-center">
             <p className="text-sm text-slate-600">No notes or documents yet.</p>

@@ -31,7 +31,6 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [clientValidationError, setClientValidationError] = useState<string | null>(null);
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -73,15 +72,12 @@ export function LoginPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setClientValidationError(null);
 
     if (mode === 'register' && !passwordValid) {
-      const msg = 'Please satisfy all password requirements before creating an account.';
-      setClientValidationError(msg);
       showToast({
         type: 'error',
         title: 'Password is too weak',
-        message: msg,
+        message: 'Please satisfy all password requirements before creating an account.',
       });
       return;
     }
@@ -104,13 +100,11 @@ export function LoginPage() {
 
   function switchMode(nextMode: 'login' | 'register') {
     setMode(nextMode);
-    setClientValidationError(null);
     loginMutation.reset();
     registerMutation.reset();
   }
 
   const googleEnabled = providersQuery.data?.google ?? false;
-  const errorToShow = clientValidationError ?? activeMutation.error?.message ?? oauthErrorMessage;
 
   return (
     <div className="mx-auto max-w-md pt-4">
@@ -151,15 +145,6 @@ export function LoginPage() {
             Sign Up
           </button>
         </div>
-
-        {errorToShow && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-          >
-            {errorToShow}
-          </div>
-        )}
 
         <div className="mt-5">
           {googleEnabled ? (
@@ -256,7 +241,6 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  setClientValidationError(null);
                 }}
                 placeholder={
                   mode === 'register' ? 'Strong password (8+ chars)' : 'Enter your password'

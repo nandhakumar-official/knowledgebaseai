@@ -1,5 +1,13 @@
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
-import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -80,6 +88,27 @@ export function formatFriendlyError(
   }
 
   return fallback;
+}
+
+/**
+ * Fires a single friendly error toast whenever an async query error transitions to non-null.
+ */
+export function useErrorToast(error: unknown, title: string, fallback?: string): void {
+  const { showToast } = useToast();
+  const lastErrorRef = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (error && error !== lastErrorRef.current) {
+      lastErrorRef.current = error;
+      showToast({
+        type: 'error',
+        title,
+        message: formatFriendlyError(error, fallback),
+      });
+    } else if (!error) {
+      lastErrorRef.current = null;
+    }
+  }, [error, fallback, showToast, title]);
 }
 
 const STYLE_MAP: Record<

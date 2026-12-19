@@ -3,7 +3,7 @@ import { Languages, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { createNote, deleteNote, fetchNotes, type Note, updateNote } from '../lib/api';
-import { formatFriendlyError, useToast } from '../lib/toast';
+import { formatFriendlyError, useErrorToast, useToast } from '../lib/toast';
 
 function parseTagsInput(raw: string): string[] {
   return raw
@@ -37,6 +37,8 @@ export function NotesPage() {
     queryKey: ['notes', debouncedSearch],
     queryFn: () => fetchNotes(debouncedSearch),
   });
+
+  useErrorToast(notesQuery.error, 'Could not load notes', 'Unable to load your notes right now.');
 
   const notes = notesQuery.data ?? [];
   const selectedNote: Note | undefined = notes.find((n) => n.id === selectedId) ?? notes[0];
@@ -215,9 +217,7 @@ export function NotesPage() {
             {notesQuery.isLoading ? (
               <p className="p-4 text-sm text-slate-500">Loading notes...</p>
             ) : notesQuery.isError ? (
-              <p className="p-4 text-sm text-rose-600">
-                {formatFriendlyError(notesQuery.error, 'Could not load your notes.')}
-              </p>
+              <p className="p-4 text-sm text-slate-500">Unable to load notes right now.</p>
             ) : notes.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-500">
                 {debouncedSearch
