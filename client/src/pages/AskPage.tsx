@@ -47,10 +47,10 @@ export function AskPage() {
     onError: (err) => {
       showToast({
         type: 'error',
-        title: 'AI request failed',
+        title: 'Buddy request failed',
         message: formatFriendlyError(
           err,
-          'The AI agent could not answer right now. Please try again in a moment.',
+          'Buddy could not answer right now. Please try again in a moment.',
         ),
       });
     },
@@ -107,10 +107,11 @@ export function AskPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Ask AI Agent
+            Ask Buddy
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Answers are grounded strictly in your notes and PDFs, with source citations.
+            Your AI knowledge agent — answers are grounded strictly in your notes and documents,
+            with source citations.
           </p>
         </div>
 
@@ -150,12 +151,12 @@ export function AskPage() {
             <div className="mx-auto max-w-lg py-10 text-center">
               <MessageSquareQuote className="mx-auto h-9 w-9 text-slate-300 dark:text-slate-600" />
               <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-                Ask anything about your knowledge base
+                Ask Buddy anything about your knowledge base
               </h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Every answer cites the matching note title or PDF document & page. If no strong
-                match is found, the assistant clearly explains that your saved notes and PDFs do
-                not cover that topic.
+                Every answer cites the matching note title or document & page. If no strong match
+                is found, Buddy clearly explains that your saved notes and documents do not cover
+                that topic.
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -195,7 +196,7 @@ export function AskPage() {
                         {msg.response?.grounded
                           ? 'Grounded Answer'
                           : msg.response?.kind === 'conversational'
-                            ? 'Assistant'
+                            ? 'Buddy'
                             : 'Outside Knowledge Base'}
                       </span>
                     </div>
@@ -257,7 +258,7 @@ export function AskPage() {
           {askMutation.isPending && (
             <div className="flex justify-start">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Searching your notes and documents...
+                Buddy is searching your notes and documents...
               </div>
             </div>
           )}
@@ -272,7 +273,7 @@ export function AskPage() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a question about your notes or uploaded PDFs..."
+            placeholder="Ask a question to Buddy about your notes or documents..."
             maxLength={2000}
             className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-500"
           />

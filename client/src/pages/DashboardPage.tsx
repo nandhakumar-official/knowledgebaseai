@@ -55,7 +55,7 @@ export function DashboardPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-sm font-medium text-indigo-800 transition-colors hover:bg-indigo-100/70 dark:border-indigo-800/80 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
           >
             <Sparkles className="h-4 w-4" />
-            <span>Ask AI Agent</span>
+            <span>Ask Buddy</span>
           </Link>
           <Link
             to="/translate"

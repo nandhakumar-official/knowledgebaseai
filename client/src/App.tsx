@@ -35,7 +35,7 @@ const NAV_ITEMS = [
   { to: '/notes', label: 'Notes', icon: BookText },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/translate', label: 'Translate', icon: Languages },
-  { to: '/ask', label: 'Ask', icon: MessageSquareQuote },
+  { to: '/ask', label: 'Ask Buddy', icon: MessageSquareQuote },
 ];
 
 function AppHeader() {
