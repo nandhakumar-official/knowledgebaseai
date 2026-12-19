@@ -1,18 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { BookText, FileText, Languages, Plus, Sparkles, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fetchDashboard, fetchHealth } from '../lib/api';
+import { fetchDashboard } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useErrorToast } from '../lib/toast';
 
 export function DashboardPage() {
   const { user } = useAuth();
-
-  const healthQuery = useQuery({
-    queryKey: ['health'],
-    queryFn: fetchHealth,
-    retry: 1,
-  });
 
   const dashboardQuery = useQuery({
     queryKey: ['dashboard'],
@@ -31,29 +25,14 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-indigo-50/40 p-6 shadow-xs transition-colors dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Welcome back{user ? `, ${user.name}` : ''}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Manage your personal notes and documents, translate content, and ask grounded AI
-              questions with citations.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {healthQuery.data && (
-              <>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60">
-                  API: {healthQuery.data.status}
-                </span>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700 ring-1 ring-indigo-200/70 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
-                  MongoDB: {healthQuery.data.database}
-                </span>
-              </>
-            )}
-          </div>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Welcome back{user ? `, ${user.name}` : ''}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            Manage your personal notes and documents, translate content, and ask grounded AI
+            questions with citations.
+          </p>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2.5">

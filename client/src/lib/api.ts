@@ -5,6 +5,12 @@ export interface HealthResponse {
   timestamp: string;
 }
 
+export interface PublicSiteStats {
+  totalVisits: number;
+  uniqueVisitors: number;
+  registeredMembers: number;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -341,5 +347,15 @@ export function translateNoteOrText(input: {
   return apiRequest<TranslateTextResponse | TranslateNoteResponse>('/translate', {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+export function fetchSiteStats(): Promise<PublicSiteStats> {
+  return apiRequest<PublicSiteStats>('/stats');
+}
+
+export function recordSiteVisit(): Promise<PublicSiteStats> {
+  return apiRequest<PublicSiteStats>('/stats/visit', {
+    method: 'POST',
   });
 }

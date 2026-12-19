@@ -137,3 +137,14 @@ export const writeLimiter = createRateLimiter({
   max: 40,
   message: 'Too many changes in a short time. Please wait a moment and try again.',
 });
+
+/**
+ * Per-IP guard for public site visitor/member counter endpoints.
+ */
+export const statsLimiter = createRateLimiter({
+  keyPrefix: 'stats',
+  windowMs: 60 * 1000,
+  max: 30,
+  keyGenerator: (req) => `ip:${getClientIp(req)}`,
+  message: 'Too many stats requests. Please try again in a moment.',
+});

@@ -16,6 +16,7 @@ import dashboardRoutes from './routes/dashboardRoutes';
 import documentRoutes from './routes/documentRoutes';
 import noteRoutes from './routes/noteRoutes';
 import searchRoutes from './routes/searchRoutes';
+import statsRoutes from './routes/statsRoutes';
 import translateRoutes from './routes/translateRoutes';
 
 export function createApp(): Express {
@@ -67,6 +68,7 @@ export function createApp(): Express {
   app.use('/api/search', searchRoutes);
   app.use('/api/translate', translateRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/stats', statsRoutes);
 
   if (env.NODE_ENV === 'production') {
     const clientDist = path.resolve(__dirname, '../../client/dist');

@@ -1,8 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import {
+  Activity,
   Bot,
   Cpu,
   Database,
   ExternalLink,
+  Eye,
   FileSearch,
   Github,
   Globe,
@@ -11,9 +14,11 @@ import {
   Lock,
   Mail,
   Terminal,
+  UserCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArchitectureFlowDiagram } from '../components/ArchitectureFlowDiagram';
+import { fetchSiteStats, recordSiteVisit } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
 const CREATOR_PROFILE = {
@@ -21,7 +26,7 @@ const CREATOR_PROFILE = {
   initials: 'NC',
   role: 'Full-Stack MERN & AI Developer',
   tagline:
-    'Built KnowledgeBase AI as a production-style TypeScript monolith showcasing OAuth 2.0, RAG over personal notes and multi-format documents, Tamil/English/Tanglish translation, and MCP tool integration.',
+    'Built KnowledgeBase AI from start to end with Google Antigravity using only prompts—turning natural-language ideas into a production-ready TypeScript MERN app to master how AI agents work inside real knowledge-based web applications.',
   email: 'nandhakumarchinnasami@gmail.com',
   githubUrl: 'https://github.com/nandhakumar-official',
   repoUrl: 'https://github.com/nandhakumar-official/knowledgebaseai',
@@ -86,8 +91,30 @@ const ARCHITECTURE_PILLARS = [
   },
 ];
 
+const VISIT_RECORDED_SESSION_KEY = 'kb_visit_recorded';
+
 export function AboutPage() {
   const { isAuthenticated } = useAuth();
+
+  const statsQuery = useQuery({
+    queryKey: ['site-stats'],
+    queryFn: async () => {
+      try {
+        if (window.sessionStorage.getItem(VISIT_RECORDED_SESSION_KEY) === '1') {
+          return await fetchSiteStats();
+        }
+        const stats = await recordSiteVisit();
+        window.sessionStorage.setItem(VISIT_RECORDED_SESSION_KEY, '1');
+        return stats;
+      } catch {
+        return await recordSiteVisit();
+      }
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const stats = statsQuery.data;
 
   return (
     <div className="space-y-8">
@@ -96,7 +123,7 @@ export function AboutPage() {
           <div className="max-w-2xl space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200">
               <Cpu className="h-3.5 w-3.5" />
-              <span>About Developer & Project Motivation</span>
+              <span>Built End-to-End with Google Antigravity Prompts</span>
             </span>
 
             <div className="flex items-center gap-4">
@@ -175,23 +202,82 @@ export function AboutPage() {
         </div>
       </section>
 
+      <section
+        aria-label="Website Visitors and Members"
+        className="grid gap-4 sm:grid-cols-3"
+      >
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Unique Visitors
+            </span>
+            <span className="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+              <Eye className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
+            {stats ? stats.uniqueVisitors.toLocaleString() : '—'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Unique browsers that explored this app
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Total Visits
+            </span>
+            <span className="rounded-lg bg-sky-50 p-2 text-sky-600 dark:bg-sky-950/70 dark:text-sky-400">
+              <Activity className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
+            {stats ? stats.totalVisits.toLocaleString() : '—'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Sessions recorded in MongoDB Atlas
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Registered Members
+            </span>
+            <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400">
+              <UserCheck className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
+            {stats ? stats.registeredMembers.toLocaleString() : '—'}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Accounts signed up on KnowledgeBase AI
+          </p>
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-          Why I Built This Website & AI Agents
+          Built with Antigravity & What It Taught Me About AI Agents
         </h2>
         <div className="mt-3 grid gap-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:grid-cols-2">
           <p>
-            Personal knowledge gets scattered fast across quick notes, PDFs, Word specs,
-            spreadsheets, slides, and screenshots. Keyword search alone misses context, while
-            general-purpose AI chatbots often guess or hallucinate facts instead of grounding answers
-            in what you actually wrote.
+            I built <strong className="text-slate-900 dark:text-white">KnowledgeBase AI</strong>{' '}
+            from start to finish inside <strong className="text-slate-900 dark:text-white">Google Antigravity</strong>{' '}
+            using only prompts—iterating through architecture, MongoDB Atlas setup, authentication,
+            multi-format file parsing, rate limiting, storage quotas, dark mode, and automated
+            testing without writing boilerplate by hand.
           </p>
           <p>
-            I built <strong className="text-slate-900 dark:text-white">KnowledgeBase AI</strong> to
-            solve that end to end inside one clean TypeScript MERN monolith: every uploaded file and
-            note is chunked with page provenance, embedded into MongoDB Atlas Vector Search, queried
-            by a citation-backed RAG agent, translatable across Tamil, English, and Tanglish, and
-            accessible to external AI tools via MCP.
+            Building this application taught me how to properly integrate{' '}
+            <strong className="text-slate-900 dark:text-white">AI agents in a knowledge-based web app</strong>:
+            chunking notes and document pages with source provenance, generating 512-dim embeddings
+            for per-user Atlas Vector Search, grounding answers with clickable citations so the
+            agent stays faithful to user data, translating across Tamil/English/Tanglish, exposing
+            tools via MCP, and protecting external AI APIs with rate limits and clear toast
+            feedback.
           </p>
         </div>
 

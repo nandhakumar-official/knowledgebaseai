@@ -1,16 +1,30 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../lib/api';
 import { AboutPage } from '../AboutPage';
 
 vi.mock('../../lib/api');
 
 describe('AboutPage', () => {
-  it('displays creator links, project motivation, and AI agent architecture cards', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
     vi.mocked(api.fetchMe).mockResolvedValue(null);
+    vi.mocked(api.recordSiteVisit).mockResolvedValue({
+      uniqueVisitors: 42,
+      totalVisits: 128,
+      registeredMembers: 9,
+    });
+    vi.mocked(api.fetchSiteStats).mockResolvedValue({
+      uniqueVisitors: 42,
+      totalVisits: 128,
+      registeredMembers: 9,
+    });
+  });
+
+  it('displays creator links, visitor stats, Antigravity motivation, and AI agent architecture cards', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     render(
@@ -38,11 +52,22 @@ describe('AboutPage', () => {
       'href',
       'mailto:nandhakumarchinnasami@gmail.com',
     );
-    expect(screen.getByText(/Why I Built This Website & AI Agents/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Built with Antigravity & What It Taught Me About AI Agents/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Built End-to-End with Google Antigravity Prompts/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Model Context Protocol \(MCP\)/i)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Project Architecture & Request Flow Diagram/i }),
     ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText('42')).toBeInTheDocument();
+      expect(screen.getByText('128')).toBeInTheDocument();
+      expect(screen.getByText('9')).toBeInTheDocument();
+    });
   });
 
   it('allows developers to inspect architecture nodes and switch flow tabs', async () => {
