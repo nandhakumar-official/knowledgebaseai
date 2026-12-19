@@ -1,5 +1,3 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
-
 export interface HealthResponse {
   status: string;
   service: string;
@@ -163,7 +161,7 @@ function mapStatusToFriendlyMessage(status: number): string {
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`/api${path}`, {
       ...init,
       credentials: 'include',
       headers: {
