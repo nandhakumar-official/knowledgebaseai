@@ -256,7 +256,6 @@ export function DocumentsPage() {
               id="doc-file"
               type="file"
               accept=".pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.yaml,.yml,.log,.png,.jpg,.jpeg,.webp,.gif,application/pdf,text/*,image/*"
-              required
               onChange={(e) => {
                 setSelectedFile(e.target.files?.[0] ?? null);
                 uploadMutation.reset();
